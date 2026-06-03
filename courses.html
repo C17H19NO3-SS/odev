@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ders Yönetimi - ÖdevTakip</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">ÖdevTakip</div>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="courses.html">Dersler</a></li>
+                <li><a href="assignments.html">Ödevler</a></li>
+                <li><a href="grades.html">Notlar</a></li>
+            </ul>
+            <button id="theme-toggle">Tema Değiştir</button>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Ders Yönetimi</h1>
+        
+        <div class="form-container">
+            <h2>Yeni Ders Ekle</h2>
+            <form id="course-form">
+                <div class="form-group">
+                    <label for="course-name">Ders Adı</label>
+                    <input type="text" id="course-name" required placeholder="Örn: Algoritmalar">
+                </div>
+                <div class="form-group">
+                    <label for="course-instructor">Eğitmen</label>
+                    <input type="text" id="course-instructor" required placeholder="Örn: Dr. Ahmet Yılmaz">
+                </div>
+                <div class="form-group">
+                    <label for="course-credit">Kredi</label>
+                    <input type="number" id="course-credit" required min="1" max="10" value="3">
+                </div>
+                <button type="submit" class="btn">Ders Ekle</button>
+            </form>
+        </div>
+
+        <div id="course-list">
+            <!-- Courses will be rendered here -->
+        </div>
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
