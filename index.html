@@ -3,30 +3,244 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Öğrenci Ödev ve Not Takip Sistemi</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Akademik Performans İzleyici | Öğrenci Takip</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        * { transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease; }
+    </style>
 </head>
-<body>
-    <header>
-        <nav>
-            <div class="logo">ÖdevTakip</div>
-            <ul>
-                <li><a href="index.html">Dashboard</a></li>
-                <li><a href="courses.html">Dersler</a></li>
-                <li><a href="assignments.html">Ödevler</a></li>
-                <li><a href="grades.html">Notlar</a></li>
-            </ul>
-            <button id="theme-toggle">Tema Değiştir</button>
-        </nav>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-200 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-slate-100 dark:bg-slate-950 border-b-[5px] border-slate-700 shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <i class="fas fa-university text-4xl text-slate-600 dark:text-slate-500"></i>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tight uppercase tracking-widest text-slate-50">Akademik Performans İzleyici</h1>
+                    <p class="text-slate-400 text-xs md:text-sm mt-1 font-medium">Öğrenci Ödev ve Not Takip Modülü</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 md:gap-3">
+                <button id="import-btn" class="px-3 py-1.5 h-8 bg-slate-700 hover:bg-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-sm text-xs font-semibold text-white transition flex items-center gap-2 shadow-sm" title="Verileri İçe Aktar">
+                    <i class="fas fa-file-import"></i> <span class="hidden md:inline">İçe Aktar</span>
+                </button>
+                <button id="export-btn" class="px-3 py-1.5 h-8 bg-slate-700 hover:bg-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-sm text-xs font-semibold text-white transition flex items-center gap-2 shadow-sm" title="Verileri Dışa Aktar">
+                    <i class="fas fa-file-export"></i> <span class="hidden md:inline">Dışa Aktar</span>
+                </button>
+                <div class="w-px h-6 bg-slate-700 mx-1"></div>
+                <button id="dark-mode-toggle" class="px-3 h-8 bg-slate-700 hover:bg-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-sm text-xs font-semibold text-white transition flex items-center justify-center shadow-sm" title="Karanlık / Aydınlık Tema">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <!-- Hidden file input for import -->
+                <input type="file" id="import-file" class="hidden" accept=".json">
+            </div>
+        </div>
     </header>
 
-    <main id="app">
-        <h1>Dashboard</h1>
-        <div id="dashboard-content">
-            <!-- Dashboard content will be loaded here -->
-            <p>Sisteme hoş geldiniz. Henüz veri bulunmamaktadır.</p>
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-6 py-8 w-full grid grid-cols-1 xl:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Forms -->
+        <div class="xl:col-span-4 space-y-6">
+            
+            <!-- Course Form -->
+            <section class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm">
+                <div class="bg-slate-100 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 px-4 py-3">
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide"><i class="fas fa-book-open text-slate-500 mr-2"></i>Yeni Ders Kaydı</h2>
+                </div>
+                <div class="p-5">
+                    <form id="course-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Ders Adı / Kodu</label>
+                            <input type="text" id="course-name" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition dark:bg-slate-700 dark:text-white" placeholder="Ders adını giriniz">
+                        </div>
+                        <button type="submit" class="w-full bg-slate-800 dark:bg-slate-700 text-white text-sm py-2 rounded-sm hover:bg-slate-700 dark:hover:bg-slate-600 transition font-semibold shadow-sm">Kayıt Ekle</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Assignment Form -->
+            <section class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm">
+                <div class="bg-slate-100 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 px-4 py-3">
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide"><i class="fas fa-tasks text-slate-500 mr-2"></i>Ödev Tanımlama</h2>
+                </div>
+                <div class="p-5">
+                    <form id="assignment-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">İlgili Ders</label>
+                            <select id="assign-course-select" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition bg-white dark:bg-slate-700 dark:text-white">
+                                <option value="">Seçiniz...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Ödev Konusu</label>
+                            <input type="text" id="assign-title" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition dark:bg-slate-700 dark:text-white" placeholder="Ödev detayını giriniz">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Son Teslim Tarihi</label>
+                            <input type="date" id="assign-date" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition text-slate-700 dark:bg-slate-700 dark:text-white">
+                        </div>
+                        <button type="submit" class="w-full bg-slate-800 dark:bg-slate-700 text-white text-sm py-2 rounded-sm hover:bg-slate-700 dark:hover:bg-slate-600 transition font-semibold shadow-sm">Kayıt Ekle</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Grade Form -->
+            <section class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm">
+                <div class="bg-slate-100 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 px-4 py-3">
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide"><i class="fas fa-chart-bar text-slate-500 mr-2"></i>Not Girişi</h2>
+                </div>
+                <div class="p-5">
+                    <form id="grade-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">İlgili Ders</label>
+                            <select id="grade-course-select" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition bg-white dark:bg-slate-700 dark:text-white">
+                                <option value="">Seçiniz...</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Ara Sınav (Vize)</label>
+                                <input type="number" id="grade-midterm" min="0" max="100" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition dark:bg-slate-700 dark:text-white" placeholder="0-100">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Yarıyıl Sonu (Final)</label>
+                                <input type="number" id="grade-final" min="0" max="100" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition dark:bg-slate-700 dark:text-white" placeholder="0-100">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-800 dark:bg-slate-700 text-white text-sm py-2 rounded-sm hover:bg-slate-700 dark:hover:bg-slate-600 transition font-semibold shadow-sm">Kayıt Ekle</button>
+                    </form>
+                </div>
+            </section>
+            
+        </div>
+
+        <!-- Right Column: Lists & Tables -->
+        <div class="xl:col-span-8 space-y-6">
+
+            <!-- Statistics Section -->
+            <section class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm p-5 flex flex-col md:flex-row gap-8 items-center">
+                <div class="w-full md:w-5/12 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700 pb-5 md:pb-0 md:pr-5">
+                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4"><i class="fas fa-tasks mr-2"></i>Ödev İlerlemesi</h3>
+                    <div class="flex justify-between text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
+                        <span id="progress-text">0 / 0 Tamamlandı</span>
+                        <span id="progress-percent" class="text-indigo-600 dark:text-indigo-400">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+                        <div id="progress-bar" class="bg-indigo-600 dark:bg-indigo-500 h-3 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="w-full md:w-7/12 relative" style="height: 140px;">
+                    <canvas id="gradesChart"></canvas>
+                </div>
+            </section>
+            
+            <!-- Filters & Search -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="w-full md:w-1/2 relative">
+                    <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" placeholder="Sistemde Ara (Ders / Ödev)..." class="w-full pl-9 pr-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition text-slate-700 dark:bg-slate-700 dark:text-white">
+                </div>
+                <div class="w-full md:w-1/3">
+                    <select id="filter-status" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-sm focus:ring-1 focus:ring-slate-600 outline-none text-sm transition bg-white dark:bg-slate-700 text-slate-700 dark:text-white">
+                        <option value="all">Tüm Ödev Durumları</option>
+                        <option value="Bekliyor">Bekleyen Ödevler</option>
+                        <option value="Tamamlandı">Tamamlanan Ödevler</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dashboard Data -->
+            <section class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 px-5 py-3">
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">Müfredat / Kayıtlı Dersler</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 border-b border-slate-300 dark:border-slate-700">
+                                <th class="py-3 px-5 font-semibold cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="course" data-sort="name">Ders Adı <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center w-24">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="course-list" class="text-slate-700 dark:text-slate-300">
+                            <!-- Courses will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 px-5 py-3">
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">Ödev Takip Çizelgesi</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 border-b border-slate-300 dark:border-slate-700">
+                                <th class="py-3 px-5 font-semibold">İlgili Ders</th>
+                                <th class="py-3 px-5 font-semibold cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="assignment" data-sort="title">Ödev Konusu <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="assignment" data-sort="dueDate">Son Teslim <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center w-32 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="assignment" data-sort="status">Durum <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center w-24">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignment-list" class="text-slate-700 dark:text-slate-300">
+                            <!-- Assignments will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm rounded-sm overflow-hidden">
+                <div class="bg-slate-50 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 px-5 py-3">
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">Sınav Not Dökümü</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 border-b border-slate-300 dark:border-slate-700">
+                                <th class="py-3 px-5 font-semibold">Ders Adı</th>
+                                <th class="py-3 px-5 font-semibold text-center w-24 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="grade" data-sort="midterm">Ara Sınav <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center w-24 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="grade" data-sort="final">Final <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center w-24 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="grade" data-sort="average">Ortalama <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center w-24 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition select-none sortable-header" data-target="grade" data-sort="letterGrade">Harf Notu <i class="fas fa-sort ml-1 text-slate-400"></i></th>
+                                <th class="py-3 px-5 font-semibold text-center w-24">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grade-list" class="text-slate-700 dark:text-slate-300">
+                            <!-- Grades will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
         </div>
     </main>
-    <script type="module" src="js/app.js"></script>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 dark:bg-slate-950 py-6 text-center text-xs border-t-[5px] border-slate-700 mt-auto">
+        <p>&copy; 2026 Akademik Performans İzleyici. Tüm hakları saklıdır.</p>
+    </footer>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>
