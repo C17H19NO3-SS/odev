@@ -14,13 +14,13 @@ export class AcademicManager {
         const data = StorageManager.get(key) || [];
         return data.map(item => {
             if (ModelClass === Course) {
-                return new Course(item.id, item.name, item.instructor, item.credit);
+                return new Course(item.id, item.name, item.instructor, Number(item.credit));
             }
             if (ModelClass === Assignment) {
                 return new Assignment(item.id, item.courseId, item.title, item.dueDate, item.status);
             }
             if (ModelClass === Grade) {
-                return new Grade(item.id, item.courseId, item.midterm, item.final);
+                return new Grade(item.id, item.courseId, Number(item.midterm || 0), Number(item.final || 0));
             }
             return item;
         });
