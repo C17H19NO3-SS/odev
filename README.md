@@ -1,66 +1,30 @@
-# Akademik Performans İzleyici 🎓
+# Akademik Performans İzleyici
 
-Etkileşimli Web Arayüzü dersi kapsamında; öğrencilerin ders, ödev ve notlarını düzenli ve profesyonel bir şekilde takip edebileceği, **Nesne Yönelimli Programlama (OOP)** mimarisiyle tasarlanmış modern bir web uygulamasıdır.
+Bu proje, Etkileşimli Web Arayüzü dersi için hazırladığım dönem uygulamasıdır. Temel amacı, öğrencilerin ders, ödev ve not takiplerini tek bir ekrandan, karmaşadan uzak bir şekilde yapabilmelerini sağlamaktır.
 
-## 🚀 Proje Özellikleri
+Projeyi kodlarken tamamen Vanilla JavaScript kullandım ve her şeyi Nesne Yönelimli Programlama (OOP) mantığıyla sınıflara (class) böldüm. Herhangi bir veritabanı kullanmadım, tüm kayıtlar doğrudan tarayıcının LocalStorage'ında tutuluyor. Yani sayfayı yenileseniz veya kapatsanız bile eklediğiniz notlar kaybolmuyor.
 
-- **Modern ve Kurumsal Arayüz:** TailwindCSS ile hazırlanmış temiz (Slate temalı) arayüz tasarımı.
-- **Karanlık Tema (Dark Mode):** Kullanıcı tercihini hatırlayan, pürüzsüz geçişli tam karanlık tema desteği.
-- **Modüler OOP Mimarisi:** ES6 Modülleri kullanılarak yazılmış sınıflar (`Course`, `Assignment`, `Grade`, `StorageService`, `UIService`).
-- **LocalStorage Entegrasyonu:** Sayfa yenilendiğinde verilerin kaybolmamasını sağlayan tarayıcı tabanlı depolama.
-- **İlişkisel Silme (Cascade Delete):** Bir ders silindiğinde, o derse ait olan ödevlerin ve notların da sistemden otomatik temizlenmesi.
-- **Harf Notu Hesaplama:** Üniversite standartlarına göre (AA, BA, FF vb.) not ortalamasından otomatik harf notu çıkarımı.
-- **Görsel İstatistikler:**
-  - **Chart.js** ile ders ortalamalarının sütun grafiği üzerinden izlenmesi.
-  - Ödev tamamlanma oranını gösteren animasyonlu **İlerleme Çubuğu (Progress Bar)**.
-- **Dinamik Tablo Yönetimi:**
-  - Tablo başlıklarına tıklayarak verileri A'dan Z'ye veya büyükten küçüğe sıralama (Sorting).
-  - Anlık arama (Search) ve duruma göre (Tamamlandı/Bekliyor) filtreleme özellikleri.
-- **Akıllı Tarih Uyarıları:** Son teslim tarihi yaklaşan veya geçmiş olan ödevlerin renklendirilerek vurgulanması.
-- **Veri Yedekleme:** Tüm sistemdeki verilerin `.json` formatında dışa aktarılması (Export) ve sonradan tekrar içe aktarılabilmesi (Import).
+## Projede Neler Var?
 
-## 🛠️ Kullanılan Teknolojiler
+- **Arayüz:** TailwindCSS kullanarak olabildiğince sade ve kurumsal bir görünüm elde etmeye çalıştım. Ayrıca göz yormaması için bir karanlık tema (dark mode) seçeneği de ekledim; sağ üstteki butondan kolayca geçiş yapılabiliyor.
+- **Ders ve Not Takibi:** Yeni bir ders ekleyebiliyor, bu derse ait vize ve final notlarını girebiliyorsunuz. Sistem ortalamayı ve üniversite standartlarına göre harf notunu (AA, BA, FF vs.) kendisi hesaplıyor.
+- **Ödev Yönetimi:** Derslere ödev tanımlayıp teslim tarihlerini girebiliyorsunuz. Teslim tarihi yaklaşan veya geçen ödevler tablolarda otomatik olarak renkli bir şekilde uyarılıyor. Ayrıca üst kısımda tüm ödevlerin yüzde kaçını tamamladığınızı gösteren bir ilerleme çubuğu var.
+- **Grafikler:** Eklenen notların ortalamalarını yan yana görebilmek için Chart.js ile ufak bir istatistik grafiği entegre ettim.
+- **İlişkisel Veri (Cascade Delete):** Eğer bir dersi silerseniz, o derse ait notlar ve ödevler de çöplük yaratmaması adına otomatik olarak sistemden siliniyor.
+- **Yedekleme:** İsteyen kullanıcılar "Dışa Aktar" butonuyla tüm verilerini bir json dosyası olarak indirebilir ve farklı bir bilgisayarda tekrar yükleyebilir.
 
-- **HTML5:** Semantik sayfa yapısı
-- **TailwindCSS (CDN):** Hızlı, modern ve responsive stil yönetimi
-- **Vanilla JavaScript (ES6+):** Sınıf bazlı (Class) ve Modüler yapı
-- **Chart.js:** Veri görselleştirme grafikleri
-- **FontAwesome:** Vektörel ikonlar
+## Kullanılan Teknolojiler
 
-## 📂 Proje Dizin Yapısı
+- HTML5 ve Vanilla JavaScript (ES6+ Modül yapısı)
+- TailwindCSS (Arayüz tasarımı)
+- Chart.js (Grafikler)
+- FontAwesome (İkonlar)
 
-```text
-/
-├── index.html                  # Uygulama ana ekranı ve arayüz yapısı
-└── assets/
-    └── js/
-        ├── app.js              # Uygulama ana Controller'ı ve Event yöneticisi
-        ├── models/
-        │   ├── Course.js       # Ders veri modeli
-        │   ├── Assignment.js   # Ödev veri modeli
-        │   └── Grade.js        # Not ve ortalama hesaplama veri modeli
-        └── services/
-            ├── StorageService.js # LocalStorage CRUD işlemleri
-            └── UIService.js      # DOM manipülasyonu, grafikler ve rendering
-```
+## Nasıl Çalıştırılır?
 
-## ⚙️ Kurulum ve Çalıştırma
+Projede import/export şeklinde JS modülleri kullandığım için doğrudan index.html dosyasına çift tıklayarak açarsanız tarayıcıların güvenlik engeline (CORS) takılırsınız. Bu yüzden dosyaları bir yerel sunucu (localhost) üzerinden çalıştırmanız gerekiyor.
 
-Projede JavaScript ES6 Modülleri (`import / export`) kullanılmıştır. Tarayıcıların güvenlik politikaları (CORS) gereği, bu tür dosyalar doğrudan bilgisayardaki dizinden (`file://` protokolü ile) çalıştırılamaz. Uygulamayı denemek için projeyi yerel bir HTTP sunucusu üzerinden çalıştırmanız gerekir.
+Eğer Visual Studio Code kullanıyorsanız en kolayı "Live Server" eklentisini indirip index.html dosyasına sağ tıklayarak "Open with Live Server" demektir. Alternatif olarak bilgisayarınızda Node.js varsa terminalden proje klasöründe `npx serve` komutunu verebilirsiniz.
 
-### Yöntem 1: VS Code üzerinden (En Kolay)
-1. Projeyi Visual Studio Code ile açın.
-2. Eklentiler (Extensions) bölümünden **"Live Server"** eklentisini kurun.
-3. `index.html` dosyasına sağ tıklayın ve **"Open with Live Server"** seçeneğine tıklayın.
-
-### Yöntem 2: Terminal / Komut Satırı üzerinden
-Eğer bilgisayarınızda Node.js, Python veya Bun kuruluysa, terminal üzerinden proje dizininde şu komutlardan birini çalıştırabilirsiniz:
-
-- **Node.js (npx) ile:** `npx serve` veya `npx http-server`
-- **Bun ile:** `bun --bun serve` veya `bunx serve`
-- **Python ile:** `python -m http.server`
-
-Daha sonra terminalde belirtilen yerel adrese (Örn: `http://localhost:3000` veya `http://127.0.0.1:8000`) tarayıcınızdan giderek uygulamayı kullanabilirsiniz.
-
----
-*Bu proje, Etkileşimli Web Arayüzü dersi uygulaması olarak geliştirilmiştir.*
+Projeyi incelemek veya indirmek için:
+https://github.com/C17H19NO3-SS/odev
